@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Diagramme de Gantt - Gestion de Projet</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Diagramme de Gantt - Chemin Critique</h1>
+
+        <!-- Formulaire d'ajout / modification -->
+        <form method="POST" class="task-form">
+            <input type="text" name="nom" placeholder="Nom de la tâche"
+                   value="{{ task_to_edit['Nom'] if task_to_edit else '' }}" required>
+            <input type="number" name="duree" placeholder="Durée (jours)"
+                   value="{{ task_to_edit['Durée'] if task_to_edit else '' }}" required>
+            <input type="text" name="predecesseurs" placeholder="Prédécesseurs (ex: A, B)"
+                   value="{{ task_to_edit['Prédécesseurs'] if task_to_edit else '' }}">
+            <button type="submit">
+                {% if task_to_edit %} ✅ Mettre à jour {% else %} 💾 Ajouter {% endif %}
+            </button>
+            {% if task_to_edit %}
+                <a href="{{ url_for('index') }}" class="cancel-btn">❌ Annuler</a>
+            {% endif %}
+        </form>
+
+        {% if df %}
+        <!-- Tableau des tâches -->
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Durée</th>
+                        <th>Prédécesseurs</th>
+                        <th>Successeurs</th>
+                        <th>Début +tôt</th>
+                        <th>Fin +tôt</th>
+                        <th>Début +tard</th>
+                        <th>Fin +tard</th>
+                        <th>Marge totale</th>
+                        <th>Marge libre</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in df %}
+                    <tr>
+                        <td>{{ row['Nom'] }}</td>
+                        <td>{{ row['Durée'] }}</td>
+                        <td>{{ row['Prédécesseurs'] }}</td>
+                        <td>{{ row['Successeurs'] }}</td>
+                        <td>{{ row['Début au plus tôt'] }}</td>
+                        <td>{{ row['Fin au plus tôt'] }}</td>
+                        <td>{{ row['Début au plus tard'] }}</td>
+                        <td>{{ row['Fin au plus tard'] }}</td>
+                        <td>{{ row['Marge'] }}</td>
+                        <td>{{ row['Marge libre'] }}</td>
+                        <td>
+                            <a class="edit-btn" href="{{ url_for('index', edit=row['Nom']) }}">✏️</a>
+                            <a class="delete-btn" href="{{ url_for('delete_task', nom=row['Nom']) }}">🗑️</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Diagramme de Gantt -->
+        <div id="gantt" class="gantt-plot"></div>
+        <script>
+            let plot = {{ plot|safe }};
+            Plotly.newPlot('gantt', plot.data, plot.layout);
+        </script>
+        {% endif %}
+    </div>
+</body>
+</html>
